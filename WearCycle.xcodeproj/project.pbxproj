@@ -6,8 +6,18 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BE82017130C1E0AA001B6545 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = BE82017030C1E0AA001B6545 /* FirebaseAuth */; };
+		BE82017330C1E0AA001B6545 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = BE82017230C1E0AA001B6545 /* FirebaseFirestore */; };
+		BE82017530C1E0AA001B6545 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = BE82017430C1E0AA001B6545 /* FirebaseStorage */; };
+		BE82017730C1E210001B6545 /* AGENTS.md in Resources */ = {isa = PBXBuildFile; fileRef = BE82017630C1E210001B6545 /* AGENTS.md */; };
+		BE82018530C1E714001B6545 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = BE82018430C1E714001B6545 /* .gitignore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		BE2A24B330BFBBD1009E24ED /* WearCycle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WearCycle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE82017630C1E210001B6545 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
+		BE82018430C1E714001B6545 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -22,6 +32,9 @@
 		BE2A24B030BFBBD1009E24ED /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				BE82017130C1E0AA001B6545 /* FirebaseAuth in Frameworks */,
+				BE82017330C1E0AA001B6545 /* FirebaseFirestore in Frameworks */,
+				BE82017530C1E0AA001B6545 /* FirebaseStorage in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -30,6 +43,8 @@
 		BE2A24AA30BFBBD1009E24ED = {
 			isa = PBXGroup;
 			children = (
+				BE82018430C1E714001B6545 /* .gitignore */,
+				BE82017630C1E210001B6545 /* AGENTS.md */,
 				BE2A24B530BFBBD1009E24ED /* WearCycle */,
 				BE2A24B430BFBBD1009E24ED /* Products */,
 			);
@@ -60,6 +75,11 @@
 				BE2A24B530BFBBD1009E24ED /* WearCycle */,
 			);
 			name = WearCycle;
+			packageProductDependencies = (
+				BE82017030C1E0AA001B6545 /* FirebaseAuth */,
+				BE82017230C1E0AA001B6545 /* FirebaseFirestore */,
+				BE82017430C1E0AA001B6545 /* FirebaseStorage */,
+			);
 			productName = WearCycle;
 			productReference = BE2A24B330BFBBD1009E24ED /* WearCycle.app */;
 			productType = "com.apple.product-type.application";
@@ -88,6 +108,9 @@
 			);
 			mainGroup = BE2A24AA30BFBBD1009E24ED;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BE82016F30C1E0AA001B6545 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BE2A24B430BFBBD1009E24ED /* Products */;
 			projectDirPath = "";
@@ -102,6 +125,8 @@
 		BE2A24B130BFBBD1009E24ED /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				BE82018530C1E714001B6545 /* .gitignore in Resources */,
+				BE82017730C1E210001B6545 /* AGENTS.md in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */
@@ -320,6 +345,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BE82016F30C1E0AA001B6545 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.2.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BE82017030C1E0AA001B6545 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE82016F30C1E0AA001B6545 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		BE82017230C1E0AA001B6545 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE82016F30C1E0AA001B6545 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		BE82017430C1E0AA001B6545 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE82016F30C1E0AA001B6545 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = BE2A24AB30BFBBD1009E24ED /* Project object */;
 	validationLevel = 1;
