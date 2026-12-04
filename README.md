@@ -8,10 +8,7 @@ A 4-digit pickup code is sent for security, the buyer pays the seller directly (
 
 ## Demo video (60 seconds)
 
-[https://youtu.be/P4-HdMUy8p0](https://youtu.be/P4-HdMUy8p0)
-## Screenshots
-
-
+[![Watch the WearCycle demo](https://img.youtube.com/vi/P4-HdMUy8p0/hqdefault.jpg)](https://youtu.be/P4-HdMUy8p0)
 
 ## Features
 
@@ -35,7 +32,7 @@ A 4-digit pickup code is sent for security, the buyer pays the seller directly (
 - MapKit (for pickup spots)
 - Custom fonts (Bodoni Moda, Libre Baskerville, Kalam) and asset-catalog colors to match WearCycle.com
 - async / await, Codable, enums, `@Binding`, Swift Concurrency
-- Claude by Anthropic
+- Claude 
 
 ## Running the project
 
