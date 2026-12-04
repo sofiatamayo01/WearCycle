@@ -7,13 +7,24 @@
 
 import SwiftUI
 import FirebaseAuth
+import FirebaseFirestore
 
 struct ListingDetailView: View {
     let listing: Listing
+    @FirestoreQuery(collectionPath: CollectionName.favorites.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var favorites: [Favorite]
+    @FirestoreQuery(collectionPath: CollectionName.follows.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var follows: [Follow]
     @State private var photoIndex = 0
 
     var isMine: Bool {
         return listing.ownerUID == Auth.auth().currentUser?.uid
+    }
+
+    var isFavorite: Bool {
+        return favorites.contains { $0.listingID == listing.id }
+    }
+
+    var isFollowing: Bool {
+        return follows.contains { $0.sellerUID == listing.ownerUID }
     }
 
     var detailRows: [[String]] {
@@ -104,6 +115,14 @@ struct ListingDetailView: View {
                     }
                 }
 
+                if !isMine {
+                    Button(isFavorite ? "Saved" : "Save", systemImage: isFavorite ? "heart.fill" : "heart") {
+                        toggleFavorite()
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(Color(.maroon))
+                }
+
                 if !listing.details.isEmpty {
                     Text(listing.details)
                         .foregroundStyle(Color(.ink))
@@ -140,6 +159,15 @@ struct ListingDetailView: View {
                             .font(.caption)
                             .foregroundStyle(Color(.muted))
                     }
+
+                    if !isMine {
+                        Spacer()
+                        Button(isFollowing ? "Following" : "Follow") {
+                            toggleFollow()
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(isFollowing ? Color(.muted) : Color(.maroon))
+                    }
                 }
 
                 if isMine {
@@ -157,6 +185,55 @@ struct ListingDetailView: View {
         .font(FontName.baskerville.size(17))
         .background(Color(.paper).ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    func toggleFavorite() {
+        guard let uid = Auth.auth().currentUser?.uid, let listingID = listing.id else {
+            print("😡 ERROR: Could not save \(listing.title) because no one is signed in or it has no id.")
+            return
+        }
+        let document = Firestore.firestore().collection(CollectionName.favorites.rawValue).document("\(uid)_\(listingID)")
+        let wasFavorite = isFavorite
+        Task {
+            do {
+                if wasFavorite {
+                    try await document.delete()
+                } else {
+                    var favorite = Favorite()
+                    favorite.ownerUID = uid
+                    favorite.listingID = listingID
+                    let data = try Firestore.Encoder().encode(favorite)
+                    try await document.setData(data)
+                }
+            } catch {
+                print("😡 ERROR: Could not update the favorite for \(listing.title). \(error.localizedDescription)")
+            }
+        }
+    }
+
+    func toggleFollow() {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            print("😡 ERROR: Could not follow \(listing.sellerName) because no one is signed in.")
+            return
+        }
+        let document = Firestore.firestore().collection(CollectionName.follows.rawValue).document("\(uid)_\(listing.ownerUID)")
+        let wasFollowing = isFollowing
+        Task {
+            do {
+                if wasFollowing {
+                    try await document.delete()
+                } else {
+                    var follow = Follow()
+                    follow.ownerUID = uid
+                    follow.sellerUID = listing.ownerUID
+                    follow.sellerName = listing.sellerName
+                    let data = try Firestore.Encoder().encode(follow)
+                    try await document.setData(data)
+                }
+            } catch {
+                print("😡 ERROR: Could not update following \(listing.sellerName). \(error.localizedDescription)")
+            }
+        }
     }
 }
 

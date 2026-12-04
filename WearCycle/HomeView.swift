@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 import FirebaseFirestore
 
 struct HomeView: View {
@@ -58,6 +59,7 @@ struct HomeView: View {
 
     @FirestoreQuery(collectionPath: CollectionName.listings.rawValue) private var listings: [Listing]
     @FirestoreQuery(collectionPath: CollectionName.users.rawValue) private var users: [AppUser]
+    @FirestoreQuery(collectionPath: CollectionName.favorites.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var favorites: [Favorite]
     @State private var audience = Audience.women
     @State private var section = ShopSection.newIn
     @State private var quickFilter = QuickFilter.all
@@ -184,6 +186,19 @@ struct HomeView: View {
                             } label: {
                                 ListingCardView(listing: listing)
                             }
+                            .overlay(alignment: .topTrailing) {
+                                if listing.ownerUID != Auth.auth().currentUser?.uid {
+                                    Button(isFavorite(listing) ? "Saved" : "Save item", systemImage: isFavorite(listing) ? "heart.fill" : "heart") {
+                                        toggleFavorite(listing)
+                                    }
+                                    .labelStyle(.iconOnly)
+                                    .font(.title3)
+                                    .foregroundStyle(Color(.maroon))
+                                    .padding(8)
+                                    .background(Circle().fill(Color.white.opacity(0.9)))
+                                    .padding(6)
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal)
@@ -215,6 +230,34 @@ struct HomeView: View {
             .onChange(of: audience) {
                 section = .newIn
                 filters.styles = []
+            }
+        }
+    }
+
+    func isFavorite(_ listing: Listing) -> Bool {
+        return favorites.contains { $0.listingID == listing.id }
+    }
+
+    func toggleFavorite(_ listing: Listing) {
+        guard let uid = Auth.auth().currentUser?.uid, let listingID = listing.id else {
+            print("😡 ERROR: Could not save \(listing.title) because no one is signed in or it has no id.")
+            return
+        }
+        let document = Firestore.firestore().collection(CollectionName.favorites.rawValue).document("\(uid)_\(listingID)")
+        let wasFavorite = isFavorite(listing)
+        Task {
+            do {
+                if wasFavorite {
+                    try await document.delete()
+                } else {
+                    var favorite = Favorite()
+                    favorite.ownerUID = uid
+                    favorite.listingID = listingID
+                    let data = try Firestore.Encoder().encode(favorite)
+                    try await document.setData(data)
+                }
+            } catch {
+                print("😡 ERROR: Could not update the favorite for \(listing.title). \(error.localizedDescription)")
             }
         }
     }
