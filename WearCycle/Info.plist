@@ -10,5 +10,12 @@
 		<string>BodoniModa_28pt-Bold.ttf</string>
 		<string>Kalam-Regular.ttf</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>Petal</string>
+		<key>UIImageName</key>
+		<string>launchscreen</string>
+	</dict>
 </dict>
 </plist>

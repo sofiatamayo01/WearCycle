@@ -79,6 +79,7 @@ struct ClosetView: View {
                 NavigationStack {
                     ListingEditView(listing: Listing())
                 }
+                .interactiveDismissDisabled()
             }
         }
     }
