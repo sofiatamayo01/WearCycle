@@ -15,6 +15,8 @@ struct ListingEditView: View {
     @State var listing: Listing
     @State private var selectedPhotos: [PhotosPickerItem] = []
     @State private var isUploading = false
+    @State private var newPhotoURLs: [String] = []
+    @State private var removedPhotoURLs: [String] = []
     @Environment(\.dismiss) private var dismiss
 
     var canSave: Bool {
@@ -193,6 +195,7 @@ struct ListingEditView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .cancel) {
+                    deletePhotoFiles(newPhotoURLs)
                     dismiss()
                 }
             }
@@ -235,6 +238,7 @@ struct ListingEditView: View {
                     let _ = try await photoReference.putDataAsync(data, metadata: metadata)
                     let url = try await photoReference.downloadURL()
                     listing.imageURLs.append(url.absoluteString)
+                    newPhotoURLs.append(url.absoluteString)
                 } catch {
                     print("😡 ERROR: Could not upload a photo for \(listing.title). \(error.localizedDescription)")
                 }
@@ -245,6 +249,19 @@ struct ListingEditView: View {
 
     func removePhoto(_ imageURL: String) {
         listing.imageURLs = listing.imageURLs.filter { $0 != imageURL }
+        removedPhotoURLs.append(imageURL)
+    }
+
+    func deletePhotoFiles(_ imageURLs: [String]) {
+        Task {
+            for imageURL in imageURLs {
+                do {
+                    try await Storage.storage().reference(forURL: imageURL).delete()
+                } catch {
+                    print("😡 ERROR: Could not delete an unused photo of \(listing.title) from Storage. \(error.localizedDescription)")
+                }
+            }
+        }
     }
 
     func saveData() {
@@ -268,6 +285,7 @@ struct ListingEditView: View {
                 }
                 let data = try Firestore.Encoder().encode(listing)
                 try await document.setData(data)
+                deletePhotoFiles(removedPhotoURLs)
                 dismiss()
             } catch {
                 print("😡 ERROR: Could not save \(listing.title). \(error.localizedDescription)")

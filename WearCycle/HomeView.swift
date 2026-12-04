@@ -179,7 +179,11 @@ struct HomeView: View {
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 160))], spacing: 20) {
                         ForEach(shownListings) { listing in
-                            ListingCardView(listing: listing)
+                            NavigationLink {
+                                ListingDetailView(listing: listing)
+                            } label: {
+                                ListingCardView(listing: listing)
+                            }
                         }
                     }
                     .padding(.horizontal)
