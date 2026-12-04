@@ -8,6 +8,10 @@
 import Foundation
 import FirebaseFirestore
 
+enum OfferStatus: String, Codable {
+    case pending, accepted, declined
+}
+
 struct Conversation: Codable, Identifiable {
     @DocumentID var id: String?
     var buyerUID = ""
@@ -20,6 +24,7 @@ struct Conversation: Codable, Identifiable {
     var listingImageURL = ""
     var lastMessage = ""
     var lastMessageAt = Date()
+    var agreedPrice: Double?
 
     var documentID: String {
         return "\(listingID)_\(buyerUID)"
@@ -34,6 +39,8 @@ struct Message: Codable, Identifiable {
     var text = ""
     var sentAt = Date()
     var isEdited = false
+    var offerAmount: Double?
+    var offerStatus: OfferStatus?
 }
 
 extension Message {
@@ -43,3 +50,4 @@ extension Message {
         return message
     }
 }
+

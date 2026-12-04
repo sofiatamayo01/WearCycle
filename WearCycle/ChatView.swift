@@ -14,6 +14,7 @@ struct ChatView: View {
     @FirestoreQuery(collectionPath: CollectionName.messages.rawValue, predicates: [.isEqualTo("conversationID", ""), .arrayContains("participantUIDs", Auth.auth().currentUser?.uid ?? "")]) private var messages: [Message]
     @State private var newText = ""
     @State private var editingMessage: Message?
+    @State private var offerSheetIsPresented = false
 
     var myUID: String {
         return Auth.auth().currentUser?.uid ?? ""
@@ -31,23 +32,65 @@ struct ChatView: View {
         return messages.sorted { $0.sentAt < $1.sentAt }
     }
 
+    var latestOfferToAnswer: Message? {
+        return sortedMessages.last { $0.offerStatus == .pending && $0.senderUID != myUID }
+    }
+
+    var acceptedOffer: Message? {
+        return sortedMessages.last { $0.offerStatus == .accepted }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
+            if let acceptedOffer, let amount = acceptedOffer.offerAmount {
+                Text("Agreed price: \(amount.formatted(.currency(code: "USD"))). Pay the seller directly at pickup (Venmo or cash).")
+                    .font(.footnote)
+                    .foregroundStyle(Color(.maroon))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color(.petal))
+            }
+
             ScrollView {
                 VStack(spacing: 8) {
                     ForEach(sortedMessages) { message in
                         MessageBubbleView(message: message, isMine: message.senderUID == myUID)
                             .contextMenu {
                                 if message.senderUID == myUID {
-                                    Button("Edit", systemImage: "pencil") {
-                                        editingMessage = message
-                                        newText = message.text
-                                    }
-                                    Button("Delete", systemImage: "trash", role: .destructive) {
-                                        deleteMessage(message)
+                                    if message.offerAmount == nil {
+                                        Button("Edit", systemImage: "pencil") {
+                                            editingMessage = message
+                                            newText = message.text
+                                        }
+                                        Button("Delete", systemImage: "trash", role: .destructive) {
+                                            deleteMessage(message)
+                                        }
+                                    } else if message.offerStatus == .pending {
+                                        Button("Withdraw offer", systemImage: "arrow.uturn.backward", role: .destructive) {
+                                            deleteMessage(message)
+                                        }
                                     }
                                 }
                             }
+
+                        if message.id == latestOfferToAnswer?.id {
+                            HStack {
+                                Button("Accept") {
+                                    respondToOffer(message, status: .accepted)
+                                }
+                                .buttonStyle(.glassProminent)
+                                .tint(Color(.maroon))
+
+                                Button("Decline") {
+                                    respondToOffer(message, status: .declined)
+                                }
+                                .buttonStyle(.glassProminent)
+                                .tint(Color(.muted))
+
+                                Spacer()
+                            }
+                        }
                     }
                 }
                 .padding()
@@ -72,8 +115,17 @@ struct ChatView: View {
             }
 
             HStack {
+                Button("Make offer", systemImage: "tag") {
+                    offerSheetIsPresented = true
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .tint(Color(.maroon))
+                .disabled(editingMessage != nil)
+
                 TextField("Message", text: $newText, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
+
                 Button(editingMessage == nil ? "Send" : "Save", systemImage: editingMessage == nil ? "paperplane.fill" : "checkmark") {
                     if editingMessage == nil {
                         sendMessage()
@@ -116,41 +168,89 @@ struct ChatView: View {
                 }
             }
         }
+        .sheet(isPresented: $offerSheetIsPresented) {
+            NavigationStack {
+                OfferView { amount in
+                    sendOffer(amount)
+                }
+            }
+            .presentationDetents([.medium])
+        }
         .task {
             $messages.predicates = [.isEqualTo("conversationID", conversation.documentID), .arrayContains("participantUIDs", myUID)]
         }
     }
 
     func sendMessage() {
-        guard !myUID.isEmpty else {
-            print("😡 ERROR: No one is signed in, so the message could not be sent.")
-            return
-        }
         let textToSend = newText
         newText = ""
+        var message = Message()
+        message.text = textToSend
         Task {
             do {
-                if myUID == conversation.buyerUID && conversation.buyerName.isEmpty {
-                    let snapshot = try await Firestore.firestore().collection(CollectionName.users.rawValue).document(myUID).getDocument()
-                    let me = try snapshot.data(as: AppUser.self)
-                    conversation.buyerName = me.fullName
-                }
-
-                var message = Message()
-                message.conversationID = conversation.documentID
-                message.participantUIDs = conversation.participantUIDs
-                message.senderUID = myUID
-                message.text = textToSend
-                let messageData = try Firestore.Encoder().encode(message)
-                try await Firestore.firestore().collection(CollectionName.messages.rawValue).document().setData(messageData)
-
-                conversation.lastMessage = textToSend
-                conversation.lastMessageAt = Date()
-                let conversationData = try Firestore.Encoder().encode(conversation)
-                try await Firestore.firestore().collection(CollectionName.conversations.rawValue).document(conversation.documentID).setData(conversationData)
+                try await save(message)
             } catch {
                 print("😡 ERROR: Could not send a message about \(conversation.listingTitle). \(error.localizedDescription)")
                 newText = textToSend
+            }
+        }
+    }
+
+    func sendOffer(_ amount: Double) {
+        var message = Message()
+        message.text = "Offered \(amount.formatted(.currency(code: "USD")))"
+        message.offerAmount = amount
+        message.offerStatus = .pending
+        Task {
+            do {
+                try await save(message)
+            } catch {
+                print("😡 ERROR: Could not send an offer about \(conversation.listingTitle). \(error.localizedDescription)")
+            }
+        }
+    }
+
+    func save(_ newMessage: Message) async throws {
+        if myUID == conversation.buyerUID && conversation.buyerName.isEmpty {
+            let snapshot = try await Firestore.firestore().collection(CollectionName.users.rawValue).document(myUID).getDocument()
+            let me = try snapshot.data(as: AppUser.self)
+            conversation.buyerName = me.fullName
+        }
+
+        var message = newMessage
+        message.conversationID = conversation.documentID
+        message.participantUIDs = conversation.participantUIDs
+        message.senderUID = myUID
+        let messageData = try Firestore.Encoder().encode(message)
+        try await Firestore.firestore().collection(CollectionName.messages.rawValue).document().setData(messageData)
+
+        conversation.lastMessage = message.text
+        conversation.lastMessageAt = Date()
+        let conversationData = try Firestore.Encoder().encode(conversation)
+        try await Firestore.firestore().collection(CollectionName.conversations.rawValue).document(conversation.documentID).setData(conversationData, merge: true)
+    }
+
+    func respondToOffer(_ message: Message, status: OfferStatus) {
+        guard let id = message.id, let amount = message.offerAmount else {
+            print("😡 ERROR: Tried to answer an offer that has no id or amount.")
+            return
+        }
+        var updatedMessage = message
+        updatedMessage.offerStatus = status
+        Task {
+            do {
+                let messageData = try Firestore.Encoder().encode(updatedMessage)
+                try await Firestore.firestore().collection(CollectionName.messages.rawValue).document(id).setData(messageData)
+
+                if status == .accepted {
+                    conversation.agreedPrice = amount
+                    conversation.lastMessage = "Offer accepted: \(amount.formatted(.currency(code: "USD")))"
+                    conversation.lastMessageAt = Date()
+                    let conversationData = try Firestore.Encoder().encode(conversation)
+                    try await Firestore.firestore().collection(CollectionName.conversations.rawValue).document(conversation.documentID).setData(conversationData, merge: true)
+                }
+            } catch {
+                print("😡 ERROR: Could not answer an offer about \(conversation.listingTitle). \(error.localizedDescription)")
             }
         }
     }
