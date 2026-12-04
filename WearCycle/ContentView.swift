@@ -6,16 +6,32 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct ContentView: View {
+    @State private var signedIn = false
+    @State private var authChecked = false
+    @State private var emailVerified = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        Group {
+            if !authChecked {
+                ProgressView()
+            } else if !signedIn {
+                LoginView()
+            } else if !emailVerified {
+                VerifyEmailView(emailVerified: $emailVerified)
+            } else {
+                ProfileView()
+            }
         }
-        .padding()
+        .task {
+            for await user in Auth.auth().authStateChanges {
+                signedIn = (user != nil)
+                emailVerified = user?.isEmailVerified ?? false
+                authChecked = true
+            }
+        }
     }
 }
 
