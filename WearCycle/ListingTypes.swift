@@ -44,6 +44,17 @@ enum Category: String, Codable, CaseIterable {
             return ["Vacuums", "Fans", "Storage bins", "Drawer organizers", "Laundry baskets", "Mini fridges", "Coffee makers", "Desk organizers"]
         }
     }
+
+    var filterTitle: String {
+        switch self {
+        case .pants:
+            return "Pants & bottoms"
+        case .denim:
+            return "Jeans"
+        default:
+            return rawValue
+        }
+    }
 }
 
 enum ItemSize: String, Codable, CaseIterable {
@@ -59,4 +70,57 @@ enum Condition: String, Codable, CaseIterable {
 
 enum ItemColor: String, Codable, CaseIterable {
     case burgundy = "Burgundy", black = "Black", white = "White", blue = "Blue", green = "Green", pink = "Pink", brown = "Brown", gold = "Gold"
+}
+
+struct ListingFilters {
+    var styles: [String] = []
+    var colors: [ItemColor] = []
+    var sizes: [ItemSize] = []
+    var conditions: [Condition] = []
+    var canBuy = false
+    var canRent = false
+    var maxPrice = 300.0
+
+    var activeCount: Int {
+        var count = styles.count + colors.count + sizes.count + conditions.count
+        if canBuy {
+            count += 1
+        }
+        if canRent {
+            count += 1
+        }
+        if maxPrice < 300 {
+            count += 1
+        }
+        return count
+    }
+
+    func matches(_ listing: Listing) -> Bool {
+        if !styles.isEmpty && !styles.contains(listing.style) {
+            return false
+        }
+        if !colors.isEmpty && !colors.contains(listing.color) {
+            return false
+        }
+        if !sizes.isEmpty && !sizes.contains(listing.size) {
+            return false
+        }
+        if !conditions.isEmpty && !conditions.contains(listing.condition) {
+            return false
+        }
+        if canBuy && !canRent && !listing.canBuy {
+            return false
+        }
+        if canRent && !canBuy && !listing.canRent {
+            return false
+        }
+        if maxPrice < 300 {
+            let buyPriceFits = listing.canBuy && listing.price <= maxPrice
+            let rentPriceFits = listing.canRent && listing.rentPrice <= maxPrice
+            if !buyPriceFits && !rentPriceFits {
+                return false
+            }
+        }
+        return true
+    }
 }

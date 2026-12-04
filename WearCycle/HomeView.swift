@@ -62,6 +62,8 @@ struct HomeView: View {
     @State private var section = ShopSection.newIn
     @State private var quickFilter = QuickFilter.all
     @State private var searchText = ""
+    @State private var filters = ListingFilters()
+    @State private var filtersArePresented = false
 
     var sections: [ShopSection] {
         if audience == .dorm {
@@ -108,6 +110,8 @@ struct HomeView: View {
         } else if quickFilter == .under50 {
             results = results.filter { ($0.canBuy && $0.price < 50) || ($0.canRent && $0.rentPrice < 50) }
         }
+
+        results = results.filter { filters.matches($0) }
 
         if !searchText.isEmpty {
             results = results.filter { $0.title.localizedStandardContains(searchText) || $0.brand.localizedStandardContains(searchText) || $0.sellerName.localizedStandardContains(searchText) }
@@ -157,6 +161,11 @@ struct HomeView: View {
 
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
+                            Button {
+                                filtersArePresented = true
+                            } label: {
+                                ChipView(title: filters.activeCount == 0 ? "Filters" : "Filters (\(filters.activeCount))", isSelected: filters.activeCount > 0)
+                            }
                             ForEach(QuickFilter.allCases, id: \.self) { filter in
                                 Button {
                                     quickFilter = filter
@@ -194,8 +203,14 @@ struct HomeView: View {
                     LogoView(points: 22)
                 }
             }
+            .sheet(isPresented: $filtersArePresented) {
+                NavigationStack {
+                    FilterView(filters: $filters, audience: audience)
+                }
+            }
             .onChange(of: audience) {
                 section = .newIn
+                filters.styles = []
             }
         }
     }
