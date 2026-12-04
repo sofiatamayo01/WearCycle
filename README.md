@@ -8,8 +8,7 @@ A 4-digit pickup code is sent for security, the buyer pays the seller directly (
 
 ## Demo video (60 seconds)
 
-
-
+[https://youtu.be/P4-HdMUy8p0](https://youtu.be/P4-HdMUy8p0)
 ## Screenshots
 
 
@@ -47,8 +46,6 @@ A 4-digit pickup code is sent for security, the buyer pays the seller directly (
 
 ## Contact
 
-**Sofia Tamayo**, Boston College
+Sofia Tamayo
 - LinkedIn: [https://www.linkedin.com/in/sofia-tamayo-342939352/](https://www.linkedin.com/in/sofia-tamayo-342939352/)
 - Email: tamay@bc.edu
-
-Built for BZAN 2165 (Fall 2026), Boston College.
