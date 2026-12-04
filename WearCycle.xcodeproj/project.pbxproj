@@ -16,6 +16,7 @@
 
 /* Begin PBXFileReference section */
 		BE2A24B330BFBBD1009E24ED /* WearCycle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WearCycle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE47F80F30C32CF9004DD71B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		BE82017630C1E210001B6545 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
 		BE82018430C1E714001B6545 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -56,6 +57,7 @@
 		BE2A24AA30BFBBD1009E24ED = {
 			isa = PBXGroup;
 			children = (
+				BE47F80F30C32CF9004DD71B /* README.md */,
 				BE82018430C1E714001B6545 /* .gitignore */,
 				BE82017630C1E210001B6545 /* AGENTS.md */,
 				BE2A24B530BFBBD1009E24ED /* WearCycle */,

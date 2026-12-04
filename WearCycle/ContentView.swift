@@ -37,5 +37,4 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .preferredColorScheme(.light)
 }
