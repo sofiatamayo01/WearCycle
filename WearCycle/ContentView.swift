@@ -22,7 +22,7 @@ struct ContentView: View {
             } else if !emailVerified {
                 VerifyEmailView(emailVerified: $emailVerified)
             } else {
-                ProfileView()
+                MainTabView()
             }
         }
         .task {

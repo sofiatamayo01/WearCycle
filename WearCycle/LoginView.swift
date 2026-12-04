@@ -119,7 +119,7 @@ struct LoginView: View {
                 appUser.username = username
                 appUser.email = email.lowercased()
                 let data = try Firestore.Encoder().encode(appUser)
-                try await Firestore.firestore().collection("users").document(result.user.uid).setData(data)
+                try await Firestore.firestore().collection(CollectionName.users.rawValue).document(result.user.uid).setData(data)
                 try await result.user.sendEmailVerification()
             } catch {
                 print("😡 ERROR: Could not create an account for \(email). \(error.localizedDescription)")
