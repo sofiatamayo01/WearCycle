@@ -42,3 +42,17 @@ struct Listing: Codable, Identifiable {
         }
     }
 }
+
+extension Listing {
+    static var preview: Listing {
+        var listing = Listing()
+        listing.sellerName = "Lauren Craven"
+        listing.brand = "Free People"
+        listing.title = "Free People Babydoll Cami"
+        listing.price = 25
+        listing.originalPrice = 68
+        listing.canRent = true
+        listing.rentPrice = 10
+        return listing
+    }
+}
