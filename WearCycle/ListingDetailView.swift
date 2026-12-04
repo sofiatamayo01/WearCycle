@@ -27,6 +27,18 @@ struct ListingDetailView: View {
         return follows.contains { $0.sellerUID == listing.ownerUID }
     }
 
+    var newConversation: Conversation {
+        var conversation = Conversation()
+        conversation.buyerUID = Auth.auth().currentUser?.uid ?? ""
+        conversation.sellerUID = listing.ownerUID
+        conversation.sellerName = listing.sellerName
+        conversation.participantUIDs = [conversation.buyerUID, listing.ownerUID]
+        conversation.listingID = listing.id ?? ""
+        conversation.listingTitle = listing.title
+        conversation.listingImageURL = listing.imageURLs.first ?? ""
+        return conversation
+    }
+
     var detailRows: [[String]] {
         var rows = [["Category", listing.category.rawValue]]
         if !listing.style.isEmpty {
@@ -116,11 +128,21 @@ struct ListingDetailView: View {
                 }
 
                 if !isMine {
-                    Button(isFavorite ? "Saved" : "Save", systemImage: isFavorite ? "heart.fill" : "heart") {
-                        toggleFavorite()
+                    HStack {
+                        Button(isFavorite ? "Saved" : "Save", systemImage: isFavorite ? "heart.fill" : "heart") {
+                            toggleFavorite()
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Color(.maroon))
+
+                        NavigationLink {
+                            ChatView(conversation: newConversation)
+                        } label: {
+                            Text("Message seller")
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Color(.burgundy))
                     }
-                    .buttonStyle(.glassProminent)
-                    .tint(Color(.maroon))
                 }
 
                 if !listing.details.isEmpty {
