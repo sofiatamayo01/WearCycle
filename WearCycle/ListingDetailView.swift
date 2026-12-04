@@ -13,6 +13,7 @@ struct ListingDetailView: View {
     let listing: Listing
     @FirestoreQuery(collectionPath: CollectionName.favorites.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var favorites: [Favorite]
     @FirestoreQuery(collectionPath: CollectionName.follows.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var follows: [Follow]
+    @FirestoreQuery(collectionPath: CollectionName.bagItems.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var bagItems: [BagItem]
     @State private var photoIndex = 0
 
     var isMine: Bool {
@@ -21,6 +22,10 @@ struct ListingDetailView: View {
 
     var isFavorite: Bool {
         return favorites.contains { $0.listingID == listing.id }
+    }
+
+    var isInBag: Bool {
+        return bagItems.contains { $0.listingID == listing.id }
     }
 
     var isFollowing: Bool {
@@ -143,6 +148,14 @@ struct ListingDetailView: View {
                         .buttonStyle(.glassProminent)
                         .tint(Color(.burgundy))
                     }
+
+                    if !listing.isSold {
+                        Button(isInBag ? "In your bag" : "Add to bag", systemImage: isInBag ? "bag.fill" : "bag") {
+                            toggleBag()
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Color(.ink))
+                    }
                 }
 
                 if !listing.details.isEmpty {
@@ -229,6 +242,30 @@ struct ListingDetailView: View {
                 }
             } catch {
                 print("😡 ERROR: Could not update the favorite for \(listing.title). \(error.localizedDescription)")
+            }
+        }
+    }
+
+    func toggleBag() {
+        guard let uid = Auth.auth().currentUser?.uid, let listingID = listing.id else {
+            print("😡 ERROR: Could not add \(listing.title) to the bag because no one is signed in or it has no id.")
+            return
+        }
+        let document = Firestore.firestore().collection(CollectionName.bagItems.rawValue).document("\(uid)_\(listingID)")
+        let wasInBag = isInBag
+        Task {
+            do {
+                if wasInBag {
+                    try await document.delete()
+                } else {
+                    var bagItem = BagItem()
+                    bagItem.ownerUID = uid
+                    bagItem.listingID = listingID
+                    let data = try Firestore.Encoder().encode(bagItem)
+                    try await document.setData(data)
+                }
+            } catch {
+                print("😡 ERROR: Could not update the bag for \(listing.title). \(error.localizedDescription)")
             }
         }
     }

@@ -20,3 +20,9 @@ struct Follow: Codable, Identifiable {
     var sellerUID = ""
     var sellerName = ""
 }
+
+struct BagItem: Codable, Identifiable {
+    @DocumentID var id: String?
+    var ownerUID = ""
+    var listingID = ""
+}

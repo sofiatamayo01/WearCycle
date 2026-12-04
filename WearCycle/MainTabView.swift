@@ -16,6 +16,12 @@ struct MainTabView: View {
             Tab("Sell", systemImage: "plus.square") {
                 ClosetView()
             }
+            Tab("Messages", systemImage: "message") {
+                MessagesListView()
+            }
+            Tab("Bag", systemImage: "bag") {
+                BagView()
+            }
             Tab("Profile", systemImage: "person") {
                 ProfileView()
             }
