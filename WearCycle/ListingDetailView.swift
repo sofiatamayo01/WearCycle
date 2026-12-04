@@ -14,6 +14,7 @@ struct ListingDetailView: View {
     @FirestoreQuery(collectionPath: CollectionName.favorites.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var favorites: [Favorite]
     @FirestoreQuery(collectionPath: CollectionName.follows.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var follows: [Follow]
     @FirestoreQuery(collectionPath: CollectionName.bagItems.rawValue, predicates: [.isEqualTo("ownerUID", Auth.auth().currentUser?.uid ?? "")]) private var bagItems: [BagItem]
+    @FirestoreQuery(collectionPath: CollectionName.reviews.rawValue, predicates: [.isEqualTo("sellerUID", "")]) private var sellerReviews: [Review]
     @State private var photoIndex = 0
 
     var isMine: Bool {
@@ -22,6 +23,19 @@ struct ListingDetailView: View {
 
     var isFavorite: Bool {
         return favorites.contains { $0.listingID == listing.id }
+    }
+
+    var ratingText: String {
+        if sellerReviews.isEmpty {
+            return "No reviews yet"
+        }
+        var total = 0
+        for review in sellerReviews {
+            total += review.stars
+        }
+        let average = Double(total) / Double(sellerReviews.count)
+        let word = sellerReviews.count == 1 ? "review" : "reviews"
+        return "★ \(average.formatted(.number.precision(.fractionLength(1)))) · \(sellerReviews.count) \(word)"
     }
 
     var isInBag: Bool {
@@ -193,6 +207,10 @@ struct ListingDetailView: View {
                         Text("Listed \(listing.createdAt.formatted(date: .abbreviated, time: .omitted))")
                             .font(.caption)
                             .foregroundStyle(Color(.muted))
+                        Text(ratingText)
+                            .font(.caption)
+                            .bold()
+                            .foregroundStyle(Color(.burgundy))
                     }
 
                     if !isMine {
@@ -220,6 +238,9 @@ struct ListingDetailView: View {
         .font(FontName.baskerville.size(17))
         .background(Color(.paper).ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            $sellerReviews.predicates = [.isEqualTo("sellerUID", listing.ownerUID)]
+        }
     }
 
     func toggleFavorite() {

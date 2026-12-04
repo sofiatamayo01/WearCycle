@@ -123,8 +123,12 @@ struct BagView: View {
                 } else if section == .buying {
                     List {
                         ForEach(sortedBuyingOrders) { order in
-                            OrderRowView(order: order, otherPersonName: "Seller: \(order.sellerName)")
-                                .swipeActions {
+                            NavigationLink {
+                                OrderDetailView(startingOrder: order, isSeller: false)
+                            } label: {
+                                OrderRowView(order: order, otherPersonName: "Seller: \(order.sellerName)")
+                            }
+                            .swipeActions {
                                     if order.status == .requested {
                                         Button("Cancel", systemImage: "xmark", role: .destructive) {
                                             cancelOrder(order)
@@ -145,7 +149,11 @@ struct BagView: View {
                 } else {
                     List {
                         ForEach(sortedSellingOrders) { order in
-                            OrderRowView(order: order, otherPersonName: "Buyer: \(order.buyerName)")
+                            NavigationLink {
+                                OrderDetailView(startingOrder: order, isSeller: true)
+                            } label: {
+                                OrderRowView(order: order, otherPersonName: "Buyer: \(order.buyerName)")
+                            }
                         }
                     }
                     .listStyle(.plain)

@@ -16,6 +16,16 @@ struct ProfileView: View {
                     .foregroundStyle(Color(.muted))
 
                 NavigationLink {
+                    EditProfileView()
+                } label: {
+                    HStack {
+                        Image(systemName: "person.crop.circle")
+                            .foregroundStyle(Color(.maroon))
+                        Text("Edit profile")
+                    }
+                }
+
+                NavigationLink {
                     FavoritesView()
                 } label: {
                     HStack {

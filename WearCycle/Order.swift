@@ -6,7 +6,34 @@
 //
 
 import Foundation
+import MapKit
 import FirebaseFirestore
+
+enum PickupSpot: String, Codable, CaseIterable {
+    case oNeillLibrary = "O'Neill Library"
+    case gassonQuad = "Gasson Quad"
+    case mcElroyCommons = "McElroy Commons"
+    case corcoranCommons = "Corcoran Commons"
+    case stokesHall = "Stokes Hall"
+    case recCenter = "Margot Connell Recreation Center"
+
+    var coordinate: CLLocationCoordinate2D {
+        switch self {
+        case .oNeillLibrary:
+            return CLLocationCoordinate2D(latitude: 42.3361, longitude: -71.1691)
+        case .gassonQuad:
+            return CLLocationCoordinate2D(latitude: 42.3356, longitude: -71.1700)
+        case .mcElroyCommons:
+            return CLLocationCoordinate2D(latitude: 42.3370, longitude: -71.1712)
+        case .corcoranCommons:
+            return CLLocationCoordinate2D(latitude: 42.3389, longitude: -71.1660)
+        case .stokesHall:
+            return CLLocationCoordinate2D(latitude: 42.3349, longitude: -71.1712)
+        case .recCenter:
+            return CLLocationCoordinate2D(latitude: 42.3375, longitude: -71.1670)
+        }
+    }
+}
 
 enum OrderKind: String, Codable, CaseIterable {
     case buy = "Buy"
@@ -48,6 +75,8 @@ struct Order: Codable, Identifiable {
     var rentDays = 0
     var status = OrderStatus.requested
     var pickupCode = ""
+    var pickupSpot: PickupSpot?
+    var pickupDate: Date?
     var createdAt = Date()
 
     var priceText: String {
